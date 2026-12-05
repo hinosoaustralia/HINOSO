@@ -27,20 +27,19 @@
 
   html {
     /* Lenis drives smooth scrolling; keep native behaviour instant so they don't fight. */
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     /* Stop the elastic overscroll flashing a mismatched colour at the edges. */
     overscroll-behavior: none;
-    background-color: var(--obsidian);
+    background-color: var(--bone);
   }
 
   body {
     background-color: var(--bone);
     color: var(--charcoal);
-    /* Bodoni's hairlines read thin at small sizes — carry more weight. */
-    font-weight: 600;
+    font-weight: 400;
     overflow-x: hidden;
   }
 

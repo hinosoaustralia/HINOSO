@@ -126,7 +126,7 @@ async function addToSender(name: string, email: string) {
     },
     body: JSON.stringify({
       email,
-      firstname: name,
+      ...(name ? { firstname: name } : {}),
       ...(groupId ? { groups: [groupId] } : {}),
     }),
   });
@@ -211,8 +211,9 @@ export async function POST(request: Request) {
   const { name, email } = (body ?? {}) as { name?: string; email?: string };
 
   // ---- Validation ----
-  if (!name || typeof name !== "string" || name.trim().length < 2) {
-    return NextResponse.json({ error: "Please enter your name." }, { status: 422 });
+  // Name is optional: the waitlist form asks only for an email.
+  if (name !== undefined && typeof name !== "string") {
+    return NextResponse.json({ error: "Invalid name." }, { status: 422 });
   }
   if (!email || typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
     return NextResponse.json(
@@ -221,7 +222,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const cleanName = name.trim().slice(0, 120);
+  const cleanName = (name ?? "").trim().slice(0, 120);
   const cleanEmail = email.trim().toLowerCase().slice(0, 200);
   const provider = detectProvider();
 

@@ -16,24 +16,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        // Bodoni Moda is loaded via next/font and exposed as --font-bodoni.
-        sans: [
-          "var(--font-bodoni)",
-          "Bodoni Moda",
-          "Didot",
-          "Playfair Display",
-          "Georgia",
-          "serif",
-        ],
-      },
-      // Small text was reading too small in Bodoni — bump the small end of the
-      // scale so captions, labels, nav and body copy are more legible.
-      fontSize: {
-        xs: ["0.8375rem", { lineHeight: "1.2rem" }],
-        sm: ["1rem", { lineHeight: "1.5rem" }],
-        base: ["1.125rem", { lineHeight: "1.7rem" }],
-        lg: ["1.25rem", { lineHeight: "1.85rem" }],
-        xl: ["1.4rem", { lineHeight: "1.9rem" }],
+        // Inter for body and labels, Bodoni Moda for headlines (both via next/font).
+        sans: ["var(--font-inter)", "Inter", "Helvetica", "Arial", "sans-serif"],
+        serif: ["var(--font-bodoni)", "Bodoni Moda", "Didot", "Georgia", "serif"],
       },
       colors: {
         // Warm paper background — the canvas of the whole experience.
@@ -50,6 +35,9 @@ const config: Config = {
           soft: "#3A3A3A",
           muted: "#6B6B68",
         },
+        // Waitlist page text tones and hairlines.
+        ink: { soft: "#4A4843", muted: "#5E5B55" },
+        "stone-line": "#D6D2CA",
         // The one accent — muted sage green.
         sage: {
           DEFAULT: "#8D9A88",

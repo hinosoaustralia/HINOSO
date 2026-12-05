@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 // Social share card (link previews on iMessage, WhatsApp, X, Instagram, etc.)
 export const runtime = "edge";
-export const alt = "HINOSO — Recovery. Made Simple.";
+export const alt = "HINOSO Pods — Quiet warmth, where you want it.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,8 +18,8 @@ export default function OpengraphImage() {
           alignItems: "center",
           justifyContent: "center",
           background:
-            "radial-gradient(60% 60% at 50% 45%, #16150F 0%, #0C0C0B 70%)",
-          color: "#F8F7F3",
+            "radial-gradient(60% 60% at 50% 45%, #FFFFFF 0%, #F8F7F3 70%)",
+          color: "#2A2A2A",
           fontFamily: "serif",
         }}
       >
@@ -43,25 +43,25 @@ export default function OpengraphImage() {
             style={{
               fontSize: 26,
               letterSpacing: 14,
-              color: "#9CAE95",
+              color: "#77836F",
             }}
           >
-            WEARABLE RECOVERY
+            HINOSO PODS
           </div>
         </div>
 
-        <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: 4 }}>
+        <div style={{ fontSize: 132, fontWeight: 400, letterSpacing: 24 }}>
           HINOSO
         </div>
 
         <div
           style={{
             fontSize: 46,
-            color: "rgba(248,247,243,0.72)",
+            color: "#4A4843",
             marginTop: 18,
           }}
         >
-          Recovery. Made Simple.
+          Quiet warmth, where you want it.
         </div>
       </div>
     ),
