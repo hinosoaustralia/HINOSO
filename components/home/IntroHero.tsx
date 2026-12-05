@@ -45,7 +45,7 @@ export default function IntroHero() {
         >
           <video
             ref={video}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover landscape:object-contain"
             src={reduce ? undefined : "/media/intro.mp4"}
             poster={reduce ? "/media/intro_end.jpg" : undefined}
             muted
