@@ -152,20 +152,22 @@ const ROOMS = [
   { name: "bedside", title: "Before sleep.", room: "Bedside" },
   { name: "desk", title: "Between meetings.", room: "Desk" },
   { name: "bathroom", title: "Made to live on the counter.", room: "Bathroom" },
+  { name: "linen", title: "Slow mornings.", room: "Linen" },
+  { name: "night", title: "When the lights go low.", room: "Night" },
   { name: "glow", title: "Warm, one by one.", room: "Evening" },
 ];
 
-/** Four portrait clips of the set in different rooms. Phones swipe; desktop shows all four. */
+/** Portrait clips of the set in different rooms. Phones swipe; desktop shows them in a grid of three. */
 export function RoomReels() {
   return (
-    <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {ROOMS.map((r, i) => (
         <motion.figure
           key={r.name}
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-8%" }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: i * 0.1 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: (i % 3) * 0.1 }}
           className="group relative m-0 aspect-[9/16] w-[72vw] max-w-[320px] shrink-0 snap-center overflow-hidden bg-[#E4E1DA] sm:w-[46vw] lg:w-auto lg:max-w-none"
         >
           <ClipVideo
