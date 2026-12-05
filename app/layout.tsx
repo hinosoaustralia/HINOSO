@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 
 // Bodoni Moda — an elegant, high-contrast serif, exposed as a CSS variable.
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
+// Bodoni Moda (variable, OFL) is served with the site so headlines never fall back.
+const bodoni = localFont({
+  src: "./fonts/BodoniModa.ttf",
   display: "swap",
   variable: "--font-bodoni",
-  weight: ["400", "500"],
+  weight: "400 900",
 });
 
 const inter = Inter({
@@ -69,7 +71,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F8F7F3",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

@@ -29,18 +29,21 @@ export function SplitWords({
   as?: "h1" | "h2" | "h3" | "p" | "span";
 }) {
   const words = text.split(" ");
-  // Mount-triggered reveals are more reliable behind an intro curtain, where
-  // an in-view observer can fire while the element is still occluded.
-  const anim =
+  // The trigger sits on the whole line (words start clipped below their mask, so watching
+  // the words themselves would never fire); each word then rises in turn.
+  const MotionTag = motion[Tag];
+  const trig =
     trigger === "mount"
-      ? { animate: { y: "0%" } }
-      : {
-          whileInView: { y: "0%" },
-          viewport: { once, margin: "-8% 0px -8% 0px" },
-        };
+      ? { animate: "show" }
+      : { whileInView: "show", viewport: { once, margin: "-8% 0px -8% 0px" } };
 
   return (
-    <Tag className={cn("flex flex-wrap", className)} aria-label={text}>
+    <MotionTag
+      className={cn("flex flex-wrap", className)}
+      aria-label={text}
+      initial="hidden"
+      {...trig}
+    >
       {words.map((word, i) => (
         <span
           key={i}
@@ -49,8 +52,7 @@ export function SplitWords({
         >
           <motion.span
             className={cn("inline-block will-change-transform", wordClassName)}
-            initial={{ y: "115%" }}
-            {...anim}
+            variants={{ hidden: { y: "115%" }, show: { y: "0%" } }}
             transition={{
               duration: 0.9,
               ease: [0.16, 1, 0.3, 1],
@@ -61,7 +63,7 @@ export function SplitWords({
           </motion.span>
         </span>
       ))}
-    </Tag>
+    </MotionTag>
   );
 }
 
