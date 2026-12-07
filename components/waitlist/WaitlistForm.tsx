@@ -26,10 +26,7 @@ export default function WaitlistForm({ tone = "light" }: { tone?: "light" | "dar
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setStatus("error");
-        setMessage(
-          (data?.error ?? "Something went wrong. Please try again.") +
-            (data?.reason ? ` (${data.reason})` : "")
-        );
+        setMessage(data?.error ?? "Something went wrong. Please try again.");
         return;
       }
       setStatus("success");
