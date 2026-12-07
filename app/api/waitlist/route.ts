@@ -117,25 +117,47 @@ async function addToSender(name: string, email: string) {
   const apiKey = process.env.SENDER_API_KEY!;
   const groupId = process.env.SENDER_GROUP_ID;
 
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    Authorization: `Bearer ${apiKey}`,
+  };
   const res = await fetch("https://api.sender.net/v2/subscribers", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
+    headers,
     body: JSON.stringify({
       email,
       ...(name ? { firstname: name } : {}),
       ...(groupId ? { groups: [groupId] } : {}),
     }),
   });
+  const detail = (await res.json().catch(() => ({}))) as {
+    success?: boolean;
+    message?: unknown;
+    errors?: Record<string, string[]>;
+  };
+  if (res.ok && detail.success !== false) return;
 
-  if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
-    throw new Error(detail?.message || "Sender.net request failed");
+  // Already a contact in Sender? Then just add them to the waitlist group.
+  if (groupId) {
+    const add = await fetch(`https://api.sender.net/v2/subscribers/groups/${groupId}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ subscribers: [email] }),
+    });
+    const added = (await add.json().catch(() => ({}))) as {
+      message?: { subscribers_added_to_group?: string[] };
+    };
+    if (add.ok && added.message?.subscribers_added_to_group?.some((e) => e.toLowerCase() === email)) return;
   }
+
+  const errs = detail.errors ? Object.values(detail.errors).flat().join(" ") : "";
+  const msg = typeof detail.message === "string" ? detail.message : "";
+  throw new SenderError(`Sender ${res.status}: ${[msg, errs].filter(Boolean).join(" ") || "no message"}`);
 }
+
+/** An error whose message is Sender's own reason (never contains keys), safe to show. */
+class SenderError extends Error {}
 
 // ---- Brevo (free tier) ---------------------------------------------------
 async function addToBrevo(name: string, email: string) {
@@ -289,7 +311,10 @@ export async function POST(request: Request) {
     // Log the real reason server-side; keep the user-facing message friendly.
     console.error("[waitlist] failed:", err);
     return NextResponse.json(
-      { error: "Something went wrong. Please try again in a moment." },
+      {
+        error: "Something went wrong. Please try again in a moment.",
+        ...(err instanceof SenderError ? { reason: err.message } : {}),
+      },
       { status: 502 }
     );
   }
