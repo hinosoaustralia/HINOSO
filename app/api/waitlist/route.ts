@@ -200,6 +200,26 @@ function detectProvider(): Provider {
   return "local";
 }
 
+/**
+ * Status check: which email service the live site will use, and whether a list/group is set.
+ * Shows no keys. "local" on Vercel means no provider key is set, so sign-ups will fail.
+ */
+export async function GET() {
+  const provider = detectProvider();
+  const listSet = {
+    sender: Boolean(process.env.SENDER_GROUP_ID),
+    mailerlite: Boolean(process.env.MAILERLITE_GROUP_ID),
+    brevo: Boolean(process.env.BREVO_LIST_ID),
+    mailchimp: true,
+    convertkit: true,
+    local: false,
+  }[provider];
+  return NextResponse.json(
+    { provider, listSet },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
