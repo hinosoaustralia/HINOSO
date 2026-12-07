@@ -214,8 +214,23 @@ export async function GET() {
     convertkit: true,
     local: false,
   }[provider];
+  // For Sender, ask (read-only) whether the key works and the group exists.
+  let check: Record<string, unknown> = {};
+  if (provider === "sender") {
+    try {
+      const res = await fetch("https://api.sender.net/v2/groups", {
+        headers: { Accept: "application/json", Authorization: `Bearer ${process.env.SENDER_API_KEY}` },
+        cache: "no-store",
+      });
+      const data = (await res.json().catch(() => ({}))) as { data?: { id: string; title: string }[] };
+      const group = data.data?.find((g) => String(g.id) === String(process.env.SENDER_GROUP_ID));
+      check = { keyWorks: res.ok, groupFound: Boolean(group), groupName: group?.title ?? null };
+    } catch {
+      check = { keyWorks: false };
+    }
+  }
   return NextResponse.json(
-    { provider, listSet },
+    { provider, listSet, ...check },
     { headers: { "Cache-Control": "no-store" } }
   );
 }
