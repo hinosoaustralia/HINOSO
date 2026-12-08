@@ -16,6 +16,7 @@ export default function IntroHero() {
   const video = useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
   const [ended, setEnded] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const filmScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
@@ -33,6 +34,19 @@ export default function IntroHero() {
     v.currentTime = 0;
     setEnded(false);
     v.play().catch(() => {});
+  };
+
+  // Browsers only autoplay silently; the soundtrack starts when the visitor asks for it.
+  // Turning sound on after the film has ended plays it again from the start, with sound.
+  const toggleSound = () => {
+    const v = video.current;
+    if (!v) return;
+    const next = !muted;
+    v.muted = next;
+    v.volume = 0.85;
+    setMuted(next);
+    if (!next && (ended || v.ended)) replay();
+    else if (!next && v.paused) v.play().catch(() => {});
   };
 
   return (
@@ -56,6 +70,22 @@ export default function IntroHero() {
           />
           {/* phones: soften the foot of the film into the words below */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black lg:hidden" />
+
+          {!reduce && (
+            <motion.button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={!muted}
+              aria-label={muted ? "Turn sound on" : "Turn sound off"}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.2, duration: 0.8 }}
+              className="absolute right-4 top-24 z-10 flex cursor-pointer items-center gap-2 border-0 bg-transparent p-2 text-[11px] uppercase tracking-[0.22em] text-bone/60 transition-colors hover:text-bone lg:bottom-10 lg:left-4 lg:right-auto lg:top-auto"
+            >
+              <SoundIcon on={!muted} />
+              {muted ? "Sound on" : "Sound off"}
+            </motion.button>
+          )}
 
           <AnimatePresence>
             {ended && !reduce && (
@@ -139,5 +169,22 @@ export default function IntroHero() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** A small speaker with two waves when sound is on, a cross when it is off. */
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
+      <path d="M1 5h3l4-3.5v11L4 9H1z" strokeLinejoin="round" />
+      {on ? (
+        <>
+          <path d="M11 4.5c.9.7 1.4 1.5 1.4 2.5s-.5 1.8-1.4 2.5" strokeLinecap="round" />
+          <path d="M13.3 2.3c1.6 1.2 2.4 2.8 2.4 4.7s-.8 3.5-2.4 4.7" strokeLinecap="round" />
+        </>
+      ) : (
+        <path d="M11.5 5l4 4m0-4l-4 4" strokeLinecap="round" />
+      )}
+    </svg>
   );
 }
