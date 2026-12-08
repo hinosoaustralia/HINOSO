@@ -131,7 +131,10 @@ export default function IntroHero() {
             transition={{ delay: 1.9, duration: 0.9 }}
             className="m-0 text-[13px] text-bone/50"
           >
-            One email when the founder sets open. No spam, unsubscribe any time.
+            Quiet emails, only when there is something worth showing. Unsubscribe any time.{" "}
+            <a href="/privacy" className="underline underline-offset-4 hover:text-bone/80">
+              Privacy
+            </a>
           </motion.p>
         </div>
       </div>

@@ -244,6 +244,9 @@ export default function Home() {
           <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4">
             <span className="font-serif tracking-[0.28em] text-charcoal">HINOSO</span>
             <span>Images and films show a prototype design. The final product may differ.</span>
+            <a href="/privacy" className="text-ink-muted underline-offset-4 hover:underline">
+              Privacy
+            </a>
           </div>
         </footer>
 
