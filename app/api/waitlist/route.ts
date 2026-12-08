@@ -151,6 +151,7 @@ async function addToSender(name: string, email: string) {
     if (add.ok && added.message?.subscribers_added_to_group?.some((e) => e.toLowerCase() === email)) return;
   }
 
+  if (res.status === 422 && detail.errors?.email) throw new InvalidEmail();
   const errs = detail.errors ? Object.values(detail.errors).flat().join(" ") : "";
   const msg = typeof detail.message === "string" ? detail.message : "";
   throw new SenderError(`Sender ${res.status}: ${[msg, errs].filter(Boolean).join(" ") || "no message"}`);
@@ -158,6 +159,8 @@ async function addToSender(name: string, email: string) {
 
 /** An error whose message is Sender's own reason (never contains keys), safe to show. */
 class SenderError extends Error {}
+/** Sender found the address itself invalid (stricter than our quick check). */
+class InvalidEmail extends Error {}
 
 // ---- Brevo (free tier) ---------------------------------------------------
 async function addToBrevo(name: string, email: string) {
@@ -308,6 +311,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (err) {
+    if (err instanceof InvalidEmail) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 422 });
+    }
     // Log the real reason server-side; keep the user-facing message friendly.
     console.error("[waitlist] failed:", err);
     return NextResponse.json(
